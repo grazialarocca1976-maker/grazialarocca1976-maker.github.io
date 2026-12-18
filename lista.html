@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lista di Lettura - La saga delle 7 sorelle</title>
+  <link rel="stylesheet" href="stile.css">
+</head>
+<body>
+  <nav id="navbar" aria-label="Navigazione principale">
+    <a href="index.html">Home &amp; Autori</a>
+    <a href="libri.html">Catalogo Libri</a>
+    <a href="libro.html?id=0">Schede Libri</a>
+    <a href="lista.html" class="attivo">Lista di Lettura <span id="badge-lista" class="badge-contatore">0</span></a>
+    <a href="contatti.html">Club dei Lettori</a>
+  </nav>
+
+  <main>
+    <section class="contenitore-pagina contenitore-stretto">
+      <div class="intestazione-pagina">
+        <h1>La mia Lista di Lettura</h1>
+        <p>I libri segnati come letti vengono salvati nel browser tramite <code>localStorage</code>.</p>
+      </div>
+
+      <div class="box-progresso">
+        <p id="testo-progresso">Hai letto 0 libri su 9 (0%)</p>
+        <div class="barra-esterna">
+          <div id="barra-progresso" class="barra-interna"></div>
+        </div>
+      </div>
+
+      <div id="contenitore-lista"></div>
+      <div class="barra-svuota">
+        <button type="button" id="btn-svuota-lista" class="btn-rimuovi">Svuota lista</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>La saga delle Sette Sorelle</footer>
+  <script src="dati.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

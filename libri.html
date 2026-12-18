@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catalogo Libri - La saga delle 7 sorelle</title>
+  <link rel="stylesheet" href="stile.css">
+</head>
+<body>
+  <nav id="navbar" aria-label="Navigazione principale">
+    <a href="index.html">Home &amp; Autori</a>
+    <a href="libri.html" class="attivo">Catalogo Libri</a>
+    <a href="libro.html?id=0">Schede Libri</a>
+    <a href="lista.html">Lista di Lettura <span id="badge-lista" class="badge-contatore">0</span></a>
+    <a href="contatti.html">Club dei Lettori</a>
+  </nav>
+
+  <main>
+    <section class="contenitore-pagina">
+      <div class="intestazione-pagina">
+        <h1>Catalogo della Saga</h1>
+        <p>Cerca un romanzo per titolo, ambientazione o autore, oppure filtra per sezione.</p>
+      </div>
+
+      <div class="controlli-catalogo">
+        <input type="search" id="campo-ricerca" placeholder="Cerca titolo, luogo o autore..." aria-label="Cerca libri">
+        <div class="filtri-contenitore">
+          <button type="button" class="filtro-btn attivo" data-filtro="tutti">Tutti</button>
+          <button type="button" class="filtro-btn" data-filtro="principale">Saga principale (1-7)</button>
+          <button type="button" class="filtro-btn" data-filtro="conclusione">Finale &amp; Spin-off (8-9)</button>
+          <button type="button" class="filtro-btn" data-filtro="letti">Già letti</button>
+        </div>
+      </div>
+
+      <p id="contatore-risultati" class="contatore-risultati">9 libri trovati</p>
+      <div id="griglia-catalogo" class="griglia-catalogo"></div>
+    </section>
+  </main>
+
+  <footer>La saga delle Sette Sorelle</footer>
+  <script src="dati.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

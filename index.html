@@ -1,23 +1,83 @@
 <!DOCTYPE html>
-<html>
+<html lang="it">
 <head>
-<title>Lista della spesa</title>
+  <!-- Fonte W3Schools: https://www.w3schools.com/html/html_responsive.asp -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lucinda Riley - La saga delle 7 sorelle</title>
+  <link rel="stylesheet" href="stile.css">
 </head>
 <body>
+  <!-- Fonte W3Schools: https://www.w3schools.com/css/css_navbar.asp -->
+  <nav id="navbar" aria-label="Navigazione principale">
+    <a href="index.html" class="attivo">Home &amp; Autori</a>
+    <a href="libri.html">Catalogo Libri</a>
+    <a href="libro.html?id=0">Schede Libri</a>
+    <a href="lista.html">Lista di Lettura <span id="badge-lista" class="badge-contatore">0</span></a>
+    <a href="contatti.html">Club dei Lettori</a>
+  </nav>
 
-<h1>alimentari</h1>
-<div id="mySidenav" class="sidenav">
-  <a href="javascript:void(0)" class="closebtn" onclick="closeNav()">&times;</a>
-  <a href="carne.html">carne</a>
-  <a href="freschi">freschi</a>
-  <a href="scatolame">scatolame</a>
-  <a href="detersivi">desersivi</a>
-</div>
+  <main>
+    <section class="vista-autori">
+      <div class="colonna-cammei">
+        <a class="cammeo-btn" href="libro.html?id=0">
+          <div class="cornice-ovale"><img src="maia.png" alt="Le sette sorelle"></div>
+          <span>1. Le sette sorelle</span>
+        </a>
+        <a class="cammeo-btn" href="libro.html?id=1">
+          <div class="cornice-ovale"><img src="ally.png" alt="Ally nella tempesta"></div>
+          <span>2. Ally nella tempesta</span>
+        </a>
+        <a class="cammeo-btn" href="libro.html?id=2">
+          <div class="cornice-ovale"><img src="star.png" alt="La ragazza nell'ombra"></div>
+          <span>3. La ragazza nell'ombra</span>
+        </a>
+        <a class="cammeo-btn" href="libro.html?id=3">
+          <div class="cornice-ovale"><img src="cece.png" alt="La ragazza delle perle"></div>
+          <span>4. La ragazza delle perle</span>
+        </a>
+      </div>
 
-<span style="font-size:30px;cursor:pointer" onclick="openNav()">&#9776; Apri menù</span>
+      <div class="centro-autori">
+        <div class="box-autore">
+          <div class="sprite-autore autore-lucinda"></div>
+          <h2>Lucinda Riley</h2>
+          <p>Autrice irlandese creatrice della saga delle <em>Sette Sorelle</em>, ispirata ai miti delle Pleiadi e alle grandi storie d'amore e di viaggio del Novecento.</p>
+        </div>
+        <div class="box-autore">
+          <div class="sprite-autore autore-harry"></div>
+          <h2>Harry Whittaker</h2>
+          <p>Figlio di Lucinda Riley, ha completato il volume finale <em>Atlas</em> e scritto lo spin-off natalizio <em>Orlando</em>.</p>
+        </div>
+      </div>
 
-<div id="main">
-  <p>Contenuto principale della pagina.</p>
-</div>
+      <div class="colonna-cammei">
+        <a class="cammeo-btn" href="libro.html?id=4">
+          <div class="cornice-ovale"><img src="tiggy.png" alt="La ragazza della luna"></div>
+          <span>5. La ragazza della luna</span>
+        </a>
+        <a class="cammeo-btn" href="libro.html?id=5">
+          <div class="cornice-ovale"><img src="electra.png" alt="La ragazza del sole"></div>
+          <span>6. La ragazza del sole</span>
+        </a>
+        <a class="cammeo-btn" href="libro.html?id=6">
+          <div class="cornice-ovale"><img src="merope.png" alt="La sorella perduta"></div>
+          <span>7. La sorella perduta</span>
+        </a>
+        <a class="cammeo-btn" href="libro.html?id=7">
+          <div class="cornice-ovale"><img src="atlas.png" alt="Atlas. La storia di Pa' Salt"></div>
+          <span>8. Atlas. La storia di Pa' Salt</span>
+        </a>
+        <a class="cammeo-btn" href="libro.html?id=8">
+          <div class="cornice-ovale"><img src="orlando.png" alt="Orlando"></div>
+          <span>9. Orlando</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer>La saga delle Sette Sorelle</footer>
+  <script src="dati.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>

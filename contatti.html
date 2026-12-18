@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Club dei Lettori - La saga delle 7 sorelle</title>
+  <link rel="stylesheet" href="stile.css">
+</head>
+<body>
+  <nav id="navbar" aria-label="Navigazione principale">
+    <a href="index.html">Home &amp; Autori</a>
+    <a href="libri.html">Catalogo Libri</a>
+    <a href="libro.html?id=0">Schede Libri</a>
+    <a href="lista.html">Lista di Lettura <span id="badge-lista" class="badge-contatore">0</span></a>
+    <a href="contatti.html" class="attivo">Club dei Lettori</a>
+  </nav>
+
+  <main>
+    <section class="contenitore-pagina contenitore-stretto">
+      <div class="intestazione-pagina">
+        <h1>Club dei Lettori</h1>
+        <p>Scrivi quale romanzo della saga ti è piaciuto di più e lascia un tuo commento.</p>
+      </div>
+
+      <div id="messaggio-errore" class="messaggio-errore" role="alert"></div>
+
+      <form id="form-club" class="form-club" novalidate>
+        <div class="campo-gruppo">
+          <label for="nome">Nome o soprannome</label>
+          <input type="text" id="nome" placeholder="Es. Marco">
+        </div>
+
+        <div class="campo-gruppo">
+          <label for="email">Indirizzo email</label>
+          <input type="email" id="email" placeholder="Es. marco@esempio.it">
+        </div>
+
+        <div class="campo-gruppo">
+          <label for="libro-preferito">Libro preferito</label>
+          <select id="libro-preferito">
+            <option value="">-- Seleziona un libro --</option>
+          </select>
+        </div>
+
+        <div class="campo-gruppo">
+          <label for="commento">Il tuo commento (minimo 10 caratteri)</label>
+          <textarea id="commento" rows="4" placeholder="Racconta cosa ti ha colpito di più della storia..."></textarea>
+        </div>
+
+        
+
+        <button type="submit" class="btn-primario">Invia commento</button>
+      </form>
+
+      <div id="messaggio-conferma" class="messaggio-conferma" role="status"></div>
+    </section>
+  </main>
+
+  <footer>La saga delle Sette Sorelle</footer>
+  <script src="dati.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

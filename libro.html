@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scheda Libro - La saga delle 7 sorelle</title>
+  <link rel="stylesheet" href="stile.css">
+</head>
+<body>
+  <nav id="navbar" aria-label="Navigazione principale">
+    <a href="index.html">Home &amp; Autori</a>
+    <a href="libri.html">Catalogo Libri</a>
+    <a href="libro.html?id=0" class="attivo">Schede Libri</a>
+    <a href="lista.html">Lista di Lettura <span id="badge-lista" class="badge-contatore">0</span></a>
+    <a href="contatti.html">Club dei Lettori</a>
+  </nav>
+
+  <div class="barra-libri" aria-label="Passa a un altro libro">
+    <a href="libro.html?id=0" id="btn-libro-0">1. Maia</a>
+    <a href="libro.html?id=1" id="btn-libro-1">2. Ally</a>
+    <a href="libro.html?id=2" id="btn-libro-2">3. Star</a>
+    <a href="libro.html?id=3" id="btn-libro-3">4. CeCe</a>
+    <a href="libro.html?id=4" id="btn-libro-4">5. Tiggy</a>
+    <a href="libro.html?id=5" id="btn-libro-5">6. Electra</a>
+    <a href="libro.html?id=6" id="btn-libro-6">7. Merope</a>
+    <a href="libro.html?id=7" id="btn-libro-7">8. Atlas</a>
+    <a href="libro.html?id=8" id="btn-libro-8">9. Orlando</a>
+  </div>
+
+  <main>
+    <article id="sezione-libro" class="scheda-libro">
+      <h1 id="libro-titolo">Titolo del libro</h1>
+      <p class="autore-libro" id="libro-autore">Autore</p>
+      <p class="sottotitolo" id="libro-luogo">Ambientazione</p>
+      <p id="libro-trama">Descrizione del romanzo...</p>
+      <p id="libro-approfondimento" class="approfondimento">Contesto storico...</p>
+
+      <div class="azioni-libro">
+        <button type="button" id="btn-segna-letto" class="btn-secondario">+ Segna come letto</button>
+        <div class="navigazione-prec-succ">
+          <a id="link-precedente" class="btn-secondario" href="#">&larr; Libro precedente</a>
+          <a id="link-successivo" class="btn-primario" href="#">Libro successivo &rarr;</a>
+        </div>
+      </div>
+    </article>
+  </main>
+
+  <footer>La saga delle Sette Sorelle</footer>
+  <script src="dati.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
