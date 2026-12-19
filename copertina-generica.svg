@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="560" viewBox="0 0 420 560">
+  <rect width="420" height="560" fill="#eee5d6"/>
+  <rect x="22" y="22" width="376" height="516" rx="12" fill="none" stroke="#b89768" stroke-width="5"/>
+  <circle cx="210" cy="205" r="92" fill="#d9c6a7" opacity=".8"/>
+  <path d="M210 105 L232 175 L306 175 L246 218 L269 290 L210 246 L151 290 L174 218 L114 175 L188 175 Z" fill="#a9895f" opacity=".9"/>
+  <text x="210" y="370" text-anchor="middle" font-family="Georgia,serif" font-size="30" fill="#49382a">Nuovo titolo</text>
+  <text x="210" y="410" text-anchor="middle" font-family="Georgia,serif" font-size="20" fill="#725c45">Catalogo dei lettori</text>
+</svg>

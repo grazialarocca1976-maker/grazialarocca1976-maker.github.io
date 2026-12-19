@@ -653,3 +653,186 @@ footer {
     width: 100%;
   }
 }
+
+
+/* Elementi aggiunti per logo, menu compatto, tabelle ed elenchi */
+.logo-sito {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+.logo-sito img {
+  display: block;
+  width: 150px;
+  height: auto;
+}
+.nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.menu-toggle {
+  display: none;
+  width: 42px;
+  height: 38px;
+  padding: 7px;
+  border: 1px solid #c5a880;
+  border-radius: 8px;
+  background: #f7f3eb;
+  cursor: pointer;
+}
+.menu-toggle span {
+  display: block;
+  height: 2px;
+  margin: 4px 0;
+  background: #2c221e;
+}
+footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 22px;
+}
+.riepilogo-saga {
+  margin: 28px auto 0;
+}
+.riepilogo-saga h2 {
+  margin: 20px 0 10px;
+  color: #2c1e14;
+  font-size: 1.15rem;
+}
+.elenco-saga {
+  margin: 0 0 16px 25px;
+  line-height: 1.8;
+}
+.tabella-scroll {
+  overflow-x: auto;
+}
+.tabella-saga {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 10px 0;
+  background: #fff;
+}
+.tabella-saga th,
+.tabella-saga td {
+  padding: 11px 13px;
+  border: 1px solid #c5a880;
+  text-align: left;
+}
+.tabella-saga th {
+  background: #2c221e;
+  color: #fffcf5;
+}
+.tabella-saga tbody tr:nth-child(even) {
+  background: #f7f3eb;
+}
+@media (max-width: 700px) {
+  #navbar {
+    justify-content: space-between;
+  }
+  .menu-toggle {
+    display: block;
+  }
+  .nav-links {
+    display: none;
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .nav-links.menu-aperto {
+    display: flex;
+  }
+  .nav-links a {
+    justify-content: center;
+  }
+  .logo-sito img {
+    width: 130px;
+  }
+  footer {
+    flex-direction: column;
+    gap: 5px;
+  }
+}
+
+
+/* Sezione proposte dei lettori e stati del collegamento online */
+.etichetta-community {
+  display: inline-block;
+  margin: 0 0 8px;
+  padding: 4px 10px;
+  border-radius: 14px;
+  background: #e8dfd1;
+  color: #49382a;
+  font-size: 0.78rem;
+  font-weight: bold;
+}
+.nota-catalogo,
+.nota-piccola {
+  margin: 12px 0 18px;
+  color: #5c4636;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+.nota-collegamento {
+  margin-bottom: 18px;
+  padding: 12px 14px;
+  border: 1px solid #d4bc94;
+  border-radius: 10px;
+  background: #f7f3eb;
+  color: #5c4636;
+  line-height: 1.5;
+}
+.nota-collegamento.stato-online {
+  border-color: #9cbea2;
+  background: #edf5ee;
+  color: #285333;
+}
+.iframe-nascosto,
+.campo-trappola {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+}
+.form-club small {
+  color: #6b5b4b;
+  font-size: 0.82rem;
+}
+.form-club button:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+
+/* Pagina del regolamento e relativi collegamenti */
+.regolamento-pagina h2 {
+  margin: 22px 0 8px;
+  color: #49382a;
+  font-size: 1.2rem;
+}
+.regolamento-pagina p {
+  line-height: 1.7;
+}
+.regolamento-pagina a:not(.btn-primario):not(.btn-secondario) {
+  color: #694b2d;
+  font-weight: bold;
+  text-decoration: underline;
+}
+.campo-checkbox a {
+  color: #694b2d;
+  font-weight: bold;
+  text-decoration: underline;
+}
+.azioni-regolamento {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}

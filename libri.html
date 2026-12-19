@@ -8,11 +8,22 @@
 </head>
 <body>
   <nav id="navbar" aria-label="Navigazione principale">
-    <a href="index.html">Home &amp; Autori</a>
-    <a href="libri.html" class="attivo">Catalogo Libri</a>
-    <a href="libro.html?id=0">Schede Libri</a>
-    <a href="lista.html">Lista di Lettura <span id="badge-lista" class="badge-contatore">0</span></a>
-    <a href="contatti.html">Club dei Lettori</a>
+    <a class="logo-sito" href="index.html" aria-label="Vai alla home">
+      <img src="logo-sette-sorelle.svg" alt="Le sette sorelle">
+    </a>
+    <button class="menu-toggle" id="menu-toggle" type="button"
+      aria-expanded="false" aria-controls="nav-links" aria-label="Apri il menu">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-links" id="nav-links">
+      <a href="index.html">Home &amp; Autori</a>
+      <a href="libri.html" class="attivo">Catalogo Libri</a>
+      <a href="libro.html?id=0">Schede Libri</a>
+      <a href="lista.html">Lista di Lettura <span id="badge-lista" class="badge-contatore">0</span></a>
+      <a href="contatti.html">Club dei Lettori</a>
+      <a href="proponi.html">Proponi un libro</a>
+      <a href="regolamento.html">Regolamento</a>
+    </div>
   </nav>
 
   <main>
@@ -29,15 +40,17 @@
           <button type="button" class="filtro-btn" data-filtro="principale">Saga principale (1-7)</button>
           <button type="button" class="filtro-btn" data-filtro="conclusione">Finale &amp; Spin-off (8-9)</button>
           <button type="button" class="filtro-btn" data-filtro="letti">Già letti</button>
+          <button type="button" class="filtro-btn" data-filtro="community">Proposti dai lettori</button>
         </div>
       </div>
 
       <p id="contatore-risultati" class="contatore-risultati">9 libri trovati</p>
+      <p class="nota-catalogo">I titoli proposti dai lettori vengono mostrati qui soltanto dopo l’approvazione.</p>
       <div id="griglia-catalogo" class="griglia-catalogo"></div>
     </section>
   </main>
 
-  <footer>La saga delle Sette Sorelle</footer>
+  <footer><span>La saga delle Sette Sorelle</span> <span>Data: <time id="data-oggi"></time></span> <span>&copy; <span id="anno-copyright">2026</span> - Progetto didattico</span></footer>
   <script src="dati.js"></script>
   <script src="script.js"></script>
 </body>

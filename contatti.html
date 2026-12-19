@@ -8,18 +8,30 @@
 </head>
 <body>
   <nav id="navbar" aria-label="Navigazione principale">
-    <a href="index.html">Home &amp; Autori</a>
-    <a href="libri.html">Catalogo Libri</a>
-    <a href="libro.html?id=0">Schede Libri</a>
-    <a href="lista.html">Lista di Lettura <span id="badge-lista" class="badge-contatore">0</span></a>
-    <a href="contatti.html" class="attivo">Club dei Lettori</a>
+    <a class="logo-sito" href="index.html" aria-label="Vai alla home">
+      <img src="logo-sette-sorelle.svg" alt="Le sette sorelle">
+    </a>
+    <button class="menu-toggle" id="menu-toggle" type="button"
+      aria-expanded="false" aria-controls="nav-links" aria-label="Apri il menu">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-links" id="nav-links">
+      <a href="index.html">Home &amp; Autori</a>
+      <a href="libri.html">Catalogo Libri</a>
+      <a href="libro.html?id=0">Schede Libri</a>
+      <a href="lista.html">Lista di Lettura <span id="badge-lista" class="badge-contatore">0</span></a>
+      <a href="contatti.html" class="attivo">Club dei Lettori</a>
+      <a href="proponi.html">Proponi un libro</a>
+      <a href="regolamento.html">Regolamento</a>
+    </div>
   </nav>
 
   <main>
     <section class="contenitore-pagina contenitore-stretto">
       <div class="intestazione-pagina">
         <h1>Club dei Lettori</h1>
-        <p>Scrivi quale romanzo della saga ti è piaciuto di più e lascia un tuo commento.</p>
+        <p>Scrivi quale romanzo della saga ti è piaciuto di più e prepara un commento dimostrativo.</p>
+        <p class="nota-piccola">Questo modulo è una simulazione didattica: il commento viene mostrato sullo schermo, ma non viene inviato via email né salvato online.</p>
       </div>
 
       <div id="messaggio-errore" class="messaggio-errore" role="alert"></div>
@@ -47,16 +59,19 @@
           <textarea id="commento" rows="4" placeholder="Racconta cosa ti ha colpito di più della storia..."></textarea>
         </div>
 
-        
+        <div class="campo-gruppo campo-checkbox">
+          <input type="checkbox" id="consenso" required>
+          <label for="consenso">Dichiaro di aver letto e accetto il <a href="regolamento.html">Regolamento</a> (modulo dimostrativo).</label>
+        </div>
 
-        <button type="submit" class="btn-primario">Invia commento</button>
+        <button type="submit" class="btn-primario">Mostra riepilogo</button>
       </form>
 
       <div id="messaggio-conferma" class="messaggio-conferma" role="status"></div>
     </section>
   </main>
 
-  <footer>La saga delle Sette Sorelle</footer>
+  <footer><span>La saga delle Sette Sorelle</span> <span>Data: <time id="data-oggi"></time></span> <span>&copy; <span id="anno-copyright">2026</span> - Progetto didattico</span></footer>
   <script src="dati.js"></script>
   <script src="script.js"></script>
 </body>

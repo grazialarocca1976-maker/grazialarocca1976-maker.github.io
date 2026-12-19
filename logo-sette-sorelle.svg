@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 70" role="img" aria-labelledby="titolo">
+<title id="titolo">Le sette sorelle</title>
+<rect width="220" height="70" rx="14" fill="#2c221e"/>
+<g fill="#c5a880">
+<path d="M25 14l3.5 8 8.5.7-6.5 5.5 2 8.3-7.5-4.4-7.5 4.4 2-8.3-6.5-5.5 8.5-.7z"/>
+<circle cx="52" cy="18" r="2.5"/><circle cx="60" cy="31" r="2"/><circle cx="48" cy="43" r="2.5"/>
+</g>
+<text x="78" y="31" fill="#fffcf5" font-family="Georgia,serif" font-size="17" font-weight="bold">LE SETTE</text>
+<text x="78" y="50" fill="#c5a880" font-family="Georgia,serif" font-size="17" font-weight="bold">SORELLE</text>
+</svg>

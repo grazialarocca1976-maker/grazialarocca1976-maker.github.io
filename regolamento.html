@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Regolamento per partecipare al catalogo e al Club dei Lettori Le 7 sorelle.">
+  <title>Regolamento - Le 7 sorelle</title>
+  <link rel="stylesheet" href="stile.css">
+</head>
+<body>
+  <nav id="navbar" aria-label="Navigazione principale">
+    <a class="logo-sito" href="index.html" aria-label="Vai alla home"><img src="logo-sette-sorelle.svg" alt="Le sette sorelle"></a>
+    <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Apri il menu"><span></span><span></span><span></span></button>
+    <div class="nav-links" id="nav-links">
+      <a href="index.html">Home &amp; Autori</a>
+      <a href="libri.html">Catalogo Libri</a>
+      <a href="libro.html?id=0">Schede Libri</a>
+      <a href="lista.html">Lista di Lettura <span id="badge-lista" class="badge-contatore">0</span></a>
+      <a href="contatti.html">Club dei Lettori</a>
+      <a href="proponi.html">Proponi un libro</a>
+      <a href="regolamento.html" class="attivo">Regolamento</a>
+    </div>
+  </nav>
+  <main>
+    <section class="contenitore-pagina contenitore-stretto regolamento-pagina">
+      <div class="intestazione-pagina">
+        <h1>Regolamento del sito e del Club dei Lettori</h1>
+        <p>Prima di inviare una proposta o partecipare al Club dei Lettori, leggi queste semplici regole.</p>
+      </div>
+      <h2>1. Rispetto e correttezza</h2>
+      <ul class="elenco-saga">
+        <li>Usa un linguaggio rispettoso e non inserire contenuti offensivi, discriminatori o illegali.</li>
+        <li>Inserisci informazioni corrette e pertinenti al libro proposto.</li>
+        <li>Non utilizzare il modulo per pubblicità, spam o messaggi non attinenti alla lettura.</li>
+      </ul>
+      <h2>2. Proposte di nuovi libri</h2>
+      <ul class="elenco-saga">
+        <li>Prima di proporre un titolo, controlla che non sia già presente nel catalogo.</li>
+        <li>Le proposte sono controllate prima della pubblicazione: l'invio non garantisce l'inserimento nel catalogo.</li>
+        <li>Solo le proposte approvate saranno visibili a tutti i visitatori.</li>
+        <li>Non copiare interi testi, capitoli o lunghi brani protetti da diritto d'autore. Scrivi una breve descrizione originale.</li>
+      </ul>
+      <h2>3. Dati personali e contenuti</h2>
+      <ul class="elenco-saga">
+        <li>Non inserire indirizzi, numeri di telefono, credenziali o altri dati personali nelle proposte e nelle descrizioni.</li>
+        <li>Le informazioni inviate per proporre un libro saranno conservate nel foglio di gestione del progetto e potranno essere consultate da chi amministra il catalogo.</li>
+        <li>Il catalogo pubblica i dati bibliografici approvati, non i dati personali dei visitatori.</li>
+      </ul>
+      <h2>4. Club dei Lettori</h2>
+      <p>Il modulo Club dei Lettori presente in questa versione è dimostrativo: mostra un riepilogo sullo schermo e non invia commenti via email né li salva online.</p>
+      <h2>5. Moderazione</h2>
+      <p>Chi gestisce il progetto può non pubblicare o rimuovere proposte che non rispettano questo regolamento o che risultano incomplete, duplicate o non pertinenti.</p>
+      <p class="nota-piccola">Questo regolamento descrive le modalità di partecipazione al progetto didattico. Non sostituisce un'informativa privacy completa qualora il sito venga utilizzato come servizio pubblico reale.</p>
+      <div class="azioni-regolamento">
+        <a class="btn-primario" href="proponi.html">Torna a Proponi un libro</a>
+        <a class="btn-secondario" href="contatti.html">Vai al Club dei Lettori</a>
+      </div>
+    </section>
+  </main>
+  <footer><span>La saga delle Sette Sorelle</span><span>Data: <time id="data-oggi"></time></span><span>&copy; <span id="anno-copyright">2026</span> - Progetto didattico</span></footer>
+  <script src="dati.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,23 +1,24 @@
 /*
- * Fonti W3Schools per i pattern tecnici usati:
- * localStorage: https://www.w3schools.com/jsref/prop_win_localstorage.asp
- * JSON: https://www.w3schools.com/js/js_json_parse.asp
- * Array.filter: https://www.w3schools.com/jsref/jsref_filter.asp
- * DOM EventListener: https://www.w3schools.com/js/js_htmldom_eventlistener.asp
- * DOM createElement/classList: https://www.w3schools.com/jsref/met_document_createelement.asp
- * Form validation: https://www.w3schools.com/js/js_validation.asp
- *
- * I nomi delle funzioni, i dati dei libri e il collegamento fra le pagine
- * sono specifici di questo progetto e non provengono da uno snippet esterno completo.
+ * JavaScript del progetto Le 7 sorelle.
+ * I nove libri originali sono definiti in dati.js.
+ * Le proposte approvate vengono lette da Google Sheets tramite Google Apps Script.
+ * La lista personale resta salvata nel browser con localStorage.
  */
 
 const CHIAVE_LETTI = "sette_sorelle_libri_letti";
+const CHIAVE_CACHE_COMMUNITY = "sette_sorelle_libri_community_cache";
+
+// Dopo aver pubblicato Google Apps Script, incolla qui l'URL che termina con /exec.
+// Lasciare la stringa vuota permette comunque di provare il sito con i 9 libri originali.
+const URL_GOOGLE_APPS_SCRIPT = "https://script.google.com/macros/s/AKfycbxjBMkW65M_9DgHHMXUMk1XBUoIIyA5xRjf6SlXsQnl77AJVbsSZ4WiVMnHAEEwWkcj/exec";
+
+
+let catalogoCompleto = libri.slice();
 
 function ottieniLibriLetti() {
   try {
     const testoSalvato = localStorage.getItem(CHIAVE_LETTI);
     if (!testoSalvato) return [];
-
     const letti = JSON.parse(testoSalvato);
     return Array.isArray(letti) ? letti : [];
   } catch (errore) {
@@ -29,7 +30,7 @@ function salvaLibriLetti(libriLetti) {
   try {
     localStorage.setItem(CHIAVE_LETTI, JSON.stringify(libriLetti));
   } catch (errore) {
-    // Il browser può bloccare localStorage quando il sito è aperto da file o in modalità privata.
+    console.warn("Non è stato possibile salvare la lista di lettura.", errore);
   }
 }
 
@@ -40,13 +41,11 @@ function isLibroLetto(idLibro) {
 function toggleLibroLetto(idLibro) {
   const letti = ottieniLibriLetti();
   const indice = letti.indexOf(idLibro);
-
   if (indice === -1) {
     letti.push(idLibro);
     salvaLibriLetti(letti);
     return true;
   }
-
   letti.splice(indice, 1);
   salvaLibriLetti(letti);
   return false;
@@ -55,6 +54,134 @@ function toggleLibroLetto(idLibro) {
 function aggiornaBadgeLista() {
   const badge = document.getElementById("badge-lista");
   if (badge) badge.textContent = ottieniLibriLetti().length;
+}
+
+function convertiPropostaInLibro(proposta) {
+  const id = String(proposta.id || "").trim();
+  if (!id) return null;
+  const titolo = String(proposta.titolo || "").trim();
+  const autore = String(proposta.autore || "").trim();
+  if (!titolo || !autore) return null;
+
+  const dettagli = [];
+  if (proposta.genere) dettagli.push(`Genere: ${proposta.genere}`);
+  if (proposta.ambientazione) dettagli.push(`Ambientazione: ${proposta.ambientazione}`);
+
+  return {
+    id: `community-${id}`,
+    titolo,
+    titoloBreve: titolo,
+    autore,
+    sezione: "community",
+    luogo: dettagli.join(" · ") || "Libro proposto dalla comunità dei lettori",
+    trama: String(proposta.descrizione || "").trim(),
+    approfondimento: "Questo titolo è stato proposto da un visitatore e approvato per la pubblicazione nel catalogo.",
+    sfondo: "copertina-generica.svg",
+    isCommunity: true
+  };
+}
+
+function leggiCacheCommunity() {
+  try {
+    const dati = JSON.parse(localStorage.getItem(CHIAVE_CACHE_COMMUNITY) || "[]");
+    return Array.isArray(dati) ? dati : [];
+  } catch (errore) {
+    return [];
+  }
+}
+
+function caricaLibriCommunity() {
+  return new Promise(risolvi => {
+    const usaCache = () => {
+      catalogoCompleto = libri.concat(leggiCacheCommunity().map(convertiPropostaInLibro).filter(Boolean));
+      risolvi();
+    };
+
+    if (!URL_GOOGLE_APPS_SCRIPT) {
+      usaCache();
+      return;
+    }
+
+    const nomeCallback = `riceviLibriCommunity_${Date.now()}`;
+    let concluso = false;
+    const script = document.createElement("script");
+    const timeout = window.setTimeout(() => termina(false), 7000);
+
+    function termina(ricevuti) {
+      if (concluso) return;
+      concluso = true;
+      window.clearTimeout(timeout);
+      delete window[nomeCallback];
+      script.remove();
+      if (ricevuti && Array.isArray(ricevuti)) {
+        try {
+          localStorage.setItem(CHIAVE_CACHE_COMMUNITY, JSON.stringify(ricevuti));
+        } catch (errore) {
+          console.warn("Cache dei libri online non disponibile.", errore);
+        }
+        catalogoCompleto = libri.concat(ricevuti.map(convertiPropostaInLibro).filter(Boolean));
+      } else {
+        usaCache();
+        return;
+      }
+      risolvi();
+    }
+
+    window[nomeCallback] = risposta => {
+      if (risposta && risposta.ok && Array.isArray(risposta.libri)) termina(risposta.libri);
+      else termina(false);
+    };
+
+    script.onerror = () => termina(false);
+    script.src = `${URL_GOOGLE_APPS_SCRIPT}?action=list&callback=${nomeCallback}&_=${Date.now()}`;
+    document.head.appendChild(script);
+  });
+}
+
+function creaElemento(tag, classe, testo) {
+  const elemento = document.createElement(tag);
+  if (classe) elemento.className = classe;
+  if (testo !== undefined) elemento.textContent = testo;
+  return elemento;
+}
+
+function disegnaSchedaCatalogo(libro, letti, griglia, disegnaCatalogo) {
+  const letto = letti.includes(libro.id);
+  const card = creaElemento("article", "card-catalogo");
+  const cornice = creaElemento("div", "cornice-ovale cornice-catalogo");
+  const immagine = document.createElement("img");
+  immagine.src = libro.sfondo || "copertina-generica.svg";
+  immagine.alt = `Copertina di ${libro.titolo}`;
+  cornice.appendChild(immagine);
+
+  const titolo = creaElemento("h2", "", libro.titolo);
+  const autore = creaElemento("p", "autore-etichetta", libro.autore);
+  const luogo = creaElemento("p", "luogo-etichetta", libro.luogo);
+  const azioni = creaElemento("div", "azioni-card");
+
+  if (libro.isCommunity) {
+    const etichetta = creaElemento("span", "etichetta-community", "Proposto dai lettori");
+    card.append(cornice, etichetta, titolo, autore, luogo);
+  } else {
+    card.append(cornice, titolo, autore, luogo);
+  }
+
+  const apri = creaElemento("a", "btn-primario", "Apri pagina libro");
+  apri.href = libro.isCommunity
+    ? `libro.html?community=${encodeURIComponent(String(libro.id).replace("community-", ""))}`
+    : `libro.html?id=${libro.id}`;
+
+  const segnato = creaElemento("button", letto ? "btn-secondario stato-letto" : "btn-secondario", letto ? "Letto ✓" : "+ Segna letto");
+  segnato.type = "button";
+  segnato.addEventListener("click", () => {
+    toggleLibroLetto(libro.id);
+    aggiornaBadgeLista();
+    disegnaCatalogo();
+  });
+
+  azioni.append(apri, segnato);
+  card.appendChild(azioni);
+  griglia.appendChild(card);
 }
 
 function inizializzaCatalogo() {
@@ -69,83 +196,27 @@ function inizializzaCatalogo() {
   function disegnaCatalogo() {
     const testo = ricerca.value.trim().toLowerCase();
     const letti = ottieniLibriLetti();
-
-    const risultati = libri.filter(libro => {
-      const corrispondeTesto =
-        libro.titolo.toLowerCase().includes(testo) ||
-        libro.luogo.toLowerCase().includes(testo) ||
-        libro.autore.toLowerCase().includes(testo);
-
-      if (!corrispondeTesto) return false;
+    const risultati = catalogoCompleto.filter(libro => {
+      const contenuto = `${libro.titolo} ${libro.luogo} ${libro.autore}`.toLowerCase();
+      if (!contenuto.includes(testo)) return false;
       if (filtroAttivo === "principale") return libro.sezione === "principale";
       if (filtroAttivo === "conclusione") return libro.sezione === "conclusione";
       if (filtroAttivo === "letti") return letti.includes(libro.id);
+      if (filtroAttivo === "community") return libro.isCommunity === true;
       return true;
     });
 
     griglia.replaceChildren();
+    contatore.textContent = risultati.length === 1 ? "1 libro trovato" : `${risultati.length} libri trovati`;
 
     if (risultati.length === 0) {
-      const vuoto = document.createElement("p");
-      vuoto.className = "messaggio-vuoto";
-      vuoto.textContent = "Nessun libro corrisponde alla ricerca selezionata.";
-      griglia.appendChild(vuoto);
-      contatore.textContent = "0 libri trovati";
+      griglia.appendChild(creaElemento("p", "messaggio-vuoto", "Nessun libro corrisponde alla ricerca selezionata."));
       return;
     }
-
-    contatore.textContent =
-      risultati.length === 1 ? "1 libro trovato" : `${risultati.length} libri trovati`;
-
-    risultati.forEach(libro => {
-      const letto = letti.includes(libro.id);
-      const card = document.createElement("article");
-      card.className = "card-catalogo";
-
-      const cornice = document.createElement("div");
-      cornice.className = "cornice-ovale cornice-catalogo";
-      const immagine = document.createElement("img");
-      immagine.src = libro.sfondo;
-      immagine.alt = libro.titolo;
-      cornice.appendChild(immagine);
-
-      const titolo = document.createElement("h2");
-      titolo.textContent = libro.titolo;
-
-      const autore = document.createElement("p");
-      autore.className = "autore-etichetta";
-      autore.textContent = libro.autore;
-
-      const luogo = document.createElement("p");
-      luogo.className = "luogo-etichetta";
-      luogo.textContent = libro.luogo;
-
-      const azioni = document.createElement("div");
-      azioni.className = "azioni-card";
-
-      const apri = document.createElement("a");
-      apri.className = "btn-primario";
-      apri.href = `libro.html?id=${libro.id}`;
-      apri.textContent = "Apri pagina libro";
-
-      const segnato = document.createElement("button");
-      segnato.type = "button";
-      segnato.className = letto ? "btn-secondario stato-letto" : "btn-secondario";
-      segnato.textContent = letto ? "Letto ✓" : "+ Segna letto";
-      segnato.addEventListener("click", () => {
-        toggleLibroLetto(libro.id);
-        aggiornaBadgeLista();
-        disegnaCatalogo();
-      });
-
-      azioni.append(apri, segnato);
-      card.append(cornice, titolo, autore, luogo, azioni);
-      griglia.appendChild(card);
-    });
+    risultati.forEach(libro => disegnaSchedaCatalogo(libro, letti, griglia, disegnaCatalogo));
   }
 
   ricerca.addEventListener("input", disegnaCatalogo);
-
   filtri.forEach(filtro => {
     filtro.addEventListener("click", () => {
       filtri.forEach(elemento => elemento.classList.remove("attivo"));
@@ -154,7 +225,6 @@ function inizializzaCatalogo() {
       disegnaCatalogo();
     });
   });
-
   disegnaCatalogo();
 }
 
@@ -163,144 +233,116 @@ function inizializzaPaginaLibro() {
   if (!sezione) return;
 
   const parametri = new URLSearchParams(window.location.search);
-  let indice = Number.parseInt(parametri.get("id"), 10);
+  let libro = null;
+  const idCommunity = parametri.get("community");
 
-  if (Number.isNaN(indice) || indice < 0 || indice >= libri.length) indice = 0;
+  if (idCommunity) {
+    libro = catalogoCompleto.find(elemento => elemento.isCommunity && elemento.id === `community-${idCommunity}`);
+  } else {
+    const indice = Number.parseInt(parametri.get("id"), 10);
+    if (!Number.isNaN(indice) && indice >= 0) libro = libri.find(elemento => elemento.id === indice);
+  }
 
-  const libro = libri[indice];
+  if (!libro) {
+    sezione.replaceChildren(creaElemento("h1", "", "Libro non disponibile"), creaElemento("p", "", "La scheda richiesta non è presente nel catalogo approvato."));
+    return;
+  }
+
   document.title = `${libro.titolo} - Le 7 sorelle`;
   document.getElementById("libro-titolo").textContent = libro.titolo;
   document.getElementById("libro-autore").textContent = `Autore: ${libro.autore}`;
   document.getElementById("libro-luogo").textContent = libro.luogo;
   document.getElementById("libro-trama").textContent = libro.trama;
   document.getElementById("libro-approfondimento").textContent = libro.approfondimento;
-
-  document.body.style.backgroundImage = `url("${libro.sfondo}")`;
+  document.body.style.backgroundImage = `url("${libro.sfondo || "copertina-generica.svg"}")`;
   document.body.classList.toggle("tema-scuro", Boolean(libro.temaScuro));
 
-  const pulsanteCorrente = document.getElementById(`btn-libro-${indice}`);
+  const pulsanteCorrente = document.getElementById(`btn-libro-${libro.id}`);
   if (pulsanteCorrente) pulsanteCorrente.classList.add("attivo");
 
   const precedente = document.getElementById("link-precedente");
   const successivo = document.getElementById("link-successivo");
-
-  if (indice > 0) {
-    precedente.href = `libro.html?id=${indice - 1}`;
+  if (libro.isCommunity) {
+    precedente.hidden = true;
+    successivo.hidden = true;
+    const barra = document.querySelector(".barra-libri");
+    if (barra) barra.hidden = true;
   } else {
-    precedente.classList.add("disabilitato");
-    precedente.removeAttribute("href");
-  }
-
-  if (indice < libri.length - 1) {
-    successivo.href = `libro.html?id=${indice + 1}`;
-  } else {
-    successivo.classList.add("disabilitato");
-    successivo.removeAttribute("href");
+    const indice = libro.id;
+    if (indice > 0) precedente.href = `libro.html?id=${indice - 1}`;
+    else { precedente.classList.add("disabilitato"); precedente.removeAttribute("href"); }
+    if (indice < libri.length - 1) successivo.href = `libro.html?id=${indice + 1}`;
+    else { successivo.classList.add("disabilitato"); successivo.removeAttribute("href"); }
   }
 
   const statoLetto = document.getElementById("btn-segna-letto");
-
   function aggiornaPulsante() {
-    if (isLibroLetto(libro.id)) {
-      statoLetto.textContent = "Letto ✓ (clicca per rimuovere)";
-      statoLetto.classList.add("stato-letto");
-    } else {
-      statoLetto.textContent = "+ Segna come letto";
-      statoLetto.classList.remove("stato-letto");
-    }
+    const letto = isLibroLetto(libro.id);
+    statoLetto.textContent = letto ? "Letto ✓ (clicca per rimuovere)" : "+ Segna come letto";
+    statoLetto.classList.toggle("stato-letto", letto);
   }
-
   statoLetto.addEventListener("click", () => {
     toggleLibroLetto(libro.id);
     aggiornaPulsante();
     aggiornaBadgeLista();
   });
-
   aggiornaPulsante();
 }
 
 function inizializzaListaLettura() {
   const contenitore = document.getElementById("contenitore-lista");
   if (!contenitore) return;
-
   const barra = document.getElementById("barra-progresso");
   const testo = document.getElementById("testo-progresso");
   const svuota = document.getElementById("btn-svuota-lista");
 
   function disegnaLista() {
     const letti = ottieniLibriLetti();
-    const percentuale = Math.round((letti.length / libri.length) * 100);
-
-    testo.textContent = `Hai letto ${letti.length} libri su ${libri.length} (${percentuale}%)`;
+    const libriLettiPresenti = catalogoCompleto.filter(libro => letti.includes(libro.id));
+    const percentuale = catalogoCompleto.length ? Math.round((libriLettiPresenti.length / catalogoCompleto.length) * 100) : 0;
+    testo.textContent = `Hai letto ${libriLettiPresenti.length} libri su ${catalogoCompleto.length} (${percentuale}%)`;
     barra.style.width = `${percentuale}%`;
     contenitore.replaceChildren();
 
-    if (letti.length === 0) {
-      const vuoto = document.createElement("div");
-      vuoto.className = "box-vuoto";
-
-      const descrizione = document.createElement("p");
-      descrizione.textContent = "Non hai ancora segnato nessun libro come letto.";
-
-      const catalogo = document.createElement("a");
-      catalogo.className = "btn-primario";
+    if (libriLettiPresenti.length === 0) {
+      const vuoto = creaElemento("div", "box-vuoto");
+      vuoto.append(creaElemento("p", "", "Non hai ancora segnato nessun libro come letto."));
+      const catalogo = creaElemento("a", "btn-primario", "Vai al catalogo libri");
       catalogo.href = "libri.html";
-      catalogo.textContent = "Vai al catalogo libri";
-
-      vuoto.append(descrizione, catalogo);
+      vuoto.appendChild(catalogo);
       contenitore.appendChild(vuoto);
       svuota.style.display = "none";
       return;
     }
 
     svuota.style.display = "inline-block";
-
-    libri
-      .filter(libro => letti.includes(libro.id))
-      .forEach(libro => {
-        const riga = document.createElement("div");
-        riga.className = "riga-lista";
-
-        const info = document.createElement("div");
-        info.className = "info-riga";
-
-        const cornice = document.createElement("div");
-        cornice.className = "cornice-ovale mini-ovale";
-        const immagine = document.createElement("img");
-        immagine.src = libro.sfondo;
-        immagine.alt = libro.titolo;
-        cornice.appendChild(immagine);
-
-        const testoLibro = document.createElement("div");
-        const titolo = document.createElement("h3");
-        titolo.textContent = libro.titolo;
-        const luogo = document.createElement("p");
-        luogo.textContent = libro.luogo;
-        testoLibro.append(titolo, luogo);
-        info.append(cornice, testoLibro);
-
-        const azioni = document.createElement("div");
-        azioni.className = "azioni-riga";
-
-        const apri = document.createElement("a");
-        apri.className = "btn-primario";
-        apri.href = `libro.html?id=${libro.id}`;
-        apri.textContent = "Apri scheda";
-
-        const rimuovi = document.createElement("button");
-        rimuovi.type = "button";
-        rimuovi.className = "btn-rimuovi";
-        rimuovi.textContent = "Rimuovi";
-        rimuovi.addEventListener("click", () => {
-          toggleLibroLetto(libro.id);
-          aggiornaBadgeLista();
-          disegnaLista();
-        });
-
-        azioni.append(apri, rimuovi);
-        riga.append(info, azioni);
-        contenitore.appendChild(riga);
+    libriLettiPresenti.forEach(libro => {
+      const riga = creaElemento("div", "riga-lista");
+      const info = creaElemento("div", "info-riga");
+      const cornice = creaElemento("div", "cornice-ovale mini-ovale");
+      const immagine = document.createElement("img");
+      immagine.src = libro.sfondo || "copertina-generica.svg";
+      immagine.alt = `Copertina di ${libro.titolo}`;
+      cornice.appendChild(immagine);
+      const testoLibro = document.createElement("div");
+      testoLibro.append(creaElemento("h3", "", libro.titolo), creaElemento("p", "", libro.luogo));
+      info.append(cornice, testoLibro);
+      const azioni = creaElemento("div", "azioni-riga");
+      const apri = creaElemento("a", "btn-primario", "Apri scheda");
+      apri.href = libro.isCommunity
+        ? `libro.html?community=${encodeURIComponent(String(libro.id).replace("community-", ""))}`
+        : `libro.html?id=${libro.id}`;
+      const rimuovi = creaElemento("button", "btn-rimuovi", "Rimuovi");
+      rimuovi.type = "button";
+      rimuovi.addEventListener("click", () => {
+        toggleLibroLetto(libro.id);
+        aggiornaBadgeLista();
+        disegnaLista();
       });
+      azioni.append(apri, rimuovi);
+      riga.append(info, azioni);
+      contenitore.appendChild(riga);
+    });
   }
 
   svuota.addEventListener("click", () => {
@@ -308,19 +350,16 @@ function inizializzaListaLettura() {
     aggiornaBadgeLista();
     disegnaLista();
   });
-
   disegnaLista();
 }
 
 function inizializzaFormContatti() {
   const form = document.getElementById("form-club");
   if (!form) return;
-
   const selectLibro = document.getElementById("libro-preferito");
   const areaErrore = document.getElementById("messaggio-errore");
   const areaConferma = document.getElementById("messaggio-conferma");
-
-  libri.forEach(libro => {
+  catalogoCompleto.forEach(libro => {
     const opzione = document.createElement("option");
     opzione.value = libro.titolo;
     opzione.textContent = libro.titolo;
@@ -329,58 +368,149 @@ function inizializzaFormContatti() {
 
   form.addEventListener("submit", evento => {
     evento.preventDefault();
-
     const nome = document.getElementById("nome").value.trim();
     const email = document.getElementById("email").value.trim();
     const libroScelto = selectLibro.value;
     const commento = document.getElementById("commento").value.trim();
-  
+    const consenso = document.getElementById("consenso").checked;
     const errori = [];
-
     if (nome.length < 2) errori.push("Inserisci un nome valido (almeno 2 caratteri).");
-    if (!email.includes("@") || !email.includes(".")) {
-      errori.push("Inserisci un indirizzo email valido.");
-    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errori.push("Inserisci un indirizzo email valido.");
     if (!libroScelto) errori.push("Seleziona il tuo libro preferito della saga.");
     if (commento.length < 10) errori.push("Scrivi un commento di almeno 10 caratteri.");
-    
-
-    areaErrore.replaceChildren();
-    areaConferma.replaceChildren();
-    areaErrore.style.display = "none";
+    if (!consenso) errori.push("Devi accettare il regolamento del club dei lettori.");
+    areaErrore.textContent = errori.join(" ");
+    areaErrore.style.display = errori.length ? "block" : "none";
     areaConferma.style.display = "none";
+    if (errori.length) return;
 
-    if (errori.length > 0) {
-      errori.forEach((errore, indice) => {
-        areaErrore.appendChild(document.createTextNode(errore));
-        if (indice < errori.length - 1) areaErrore.appendChild(document.createElement("br"));
-      });
-      areaErrore.style.display = "block";
-      return;
-    }
-
-    const titolo = document.createElement("h3");
-    titolo.textContent = "Messaggio inviato con successo!";
-
-    const utente = document.createElement("p");
-    utente.textContent = `Grazie ${nome} (${email}).`;
-
-    const libro = document.createElement("p");
-    libro.textContent = `Libro preferito selezionato: ${libroScelto}.`;
-
-    const testoCommento = document.createElement("p");
-    testoCommento.textContent = `Il tuo commento: "${commento}"`;
-
-    areaConferma.append(titolo, utente, libro, testoCommento);
+    const titolo = creaElemento("h3", "", "Riepilogo del commento (simulazione)");
+    const utente = creaElemento("p", "", `Dati inseriti: ${nome} (${email}).`);
+    const libro = creaElemento("p", "", `Libro preferito selezionato: ${libroScelto}.`);
+    const testoCommento = creaElemento("p", "", `Il tuo commento: “${commento}”`);
+    areaConferma.replaceChildren(titolo, utente, libro, testoCommento);
     areaConferma.style.display = "block";
     form.reset();
   });
 }
 
-document.addEventListener("DOMContentLoaded", () => {
+function inizializzaFormProposta() {
+  const form = document.getElementById("form-proposta");
+  if (!form) return;
+  const errore = document.getElementById("errore-proposta");
+  const conferma = document.getElementById("conferma-proposta");
+  const stato = document.getElementById("stato-collegamento");
+  const iframe = document.getElementById("risposta-google");
+  const richiesta = document.getElementById("request-id");
+  let invioInCorso = false;
+
+  if (URL_GOOGLE_APPS_SCRIPT) {
+    form.action = URL_GOOGLE_APPS_SCRIPT;
+    stato.textContent = "Collegamento online configurato. Le proposte saranno controllate prima della pubblicazione.";
+    stato.classList.add("stato-online");
+  } else {
+    stato.textContent = "Il collegamento a Google Sheets deve ancora essere configurato. Il modulo è pronto, ma non invia ancora dati.";
+  }
+
+  let timerInvio = null;
+
+  window.addEventListener("message", evento => {
+    // Accetta la risposta soltanto dall'iframe usato per l'invio del modulo.
+    if (
+      evento.origin !== "https://script.google.com" &&
+      !evento.origin.endsWith(".googleusercontent.com")
+    ) return;
+    const dati = evento.data;
+    if (!dati || dati.tipo !== "risposta-proposta-sette-sorelle" || dati.requestId !== richiesta.value) return;
+    invioInCorso = false;
+    if (timerInvio) window.clearTimeout(timerInvio);
+    const pulsante = form.querySelector('button[type="submit"]');
+    pulsante.disabled = false;
+    pulsante.textContent = "Invia proposta";
+    if (dati.ok) {
+      conferma.textContent = "Proposta ricevuta! È stata salvata e rimarrà in attesa di approvazione. Sarà visibile nel catalogo soltanto dopo il controllo.";
+      conferma.style.display = "block";
+      errore.style.display = "none";
+      form.reset();
+    } else {
+      errore.textContent = dati.messaggio || "Non è stato possibile inviare la proposta. Riprova più tardi.";
+      errore.style.display = "block";
+    }
+  });
+
+  form.addEventListener("submit", evento => {
+    errore.style.display = "none";
+    conferma.style.display = "none";
+    if (!URL_GOOGLE_APPS_SCRIPT) {
+      evento.preventDefault();
+      errore.textContent = "Prima di inviare le proposte, il proprietario del sito deve collegare il foglio Google seguendo le istruzioni nel file ISTRUZIONI_GOOGLE_SHEETS.md.";
+      errore.style.display = "block";
+      return;
+    }
+    if (invioInCorso) {
+      evento.preventDefault();
+      return;
+    }
+    const titolo = document.getElementById("titolo-proposta").value.trim();
+    const autore = document.getElementById("autore-proposta").value.trim();
+    const descrizione = document.getElementById("descrizione-proposta").value.trim();
+    if (titolo.length < 2 || autore.length < 2 || descrizione.length < 10) {
+      evento.preventDefault();
+      errore.textContent = "Controlla i campi: titolo e autore devono contenere almeno 2 caratteri e la descrizione almeno 10.";
+      errore.style.display = "block";
+      return;
+    }
+    richiesta.value = (window.crypto && crypto.randomUUID)
+      ? crypto.randomUUID()
+      : `richiesta-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    invioInCorso = true;
+    const pulsante = form.querySelector('button[type="submit"]');
+    pulsante.disabled = true;
+    pulsante.textContent = "Invio in corso…";
+    // Il form viene inviato a un iframe nascosto: in questo modo Apps Script può
+    // rispondere senza richiedere una chiamata fetch soggetta ai blocchi CORS.
+    timerInvio = window.setTimeout(() => {
+      if (!invioInCorso) return;
+      invioInCorso = false;
+      pulsante.disabled = false;
+      pulsante.textContent = "Invia proposta";
+      errore.textContent = "Non abbiamo ricevuto conferma dal servizio. Controlla la connessione e riprova.";
+      errore.style.display = "block";
+    }, 20000);
+  });
+}
+
+function inizializzaMenu() {
+  const pulsante = document.getElementById("menu-toggle");
+  const collegamenti = document.getElementById("nav-links");
+  if (!pulsante || !collegamenti) return;
+  pulsante.addEventListener("click", () => {
+    const aperto = pulsante.getAttribute("aria-expanded") === "true";
+    pulsante.setAttribute("aria-expanded", String(!aperto));
+    pulsante.setAttribute("aria-label", aperto ? "Apri il menu" : "Chiudi il menu");
+    collegamenti.classList.toggle("menu-aperto", !aperto);
+  });
+}
+
+function aggiornaDataFooter() {
+  const oggi = new Date();
+  const elemento = document.getElementById("data-oggi");
+  const anno = document.getElementById("anno-copyright");
+  if (elemento) {
+    elemento.dateTime = oggi.toISOString().slice(0, 10);
+    elemento.textContent = oggi.toLocaleDateString("it-IT", { day: "2-digit", month: "long", year: "numeric" });
+  }
+  if (anno) anno.textContent = oggi.getFullYear();
+}
+
+document.addEventListener("DOMContentLoaded", async () => {
+  inizializzaMenu();
+  aggiornaDataFooter();
+  await caricaLibriCommunity();
   aggiornaBadgeLista();
   inizializzaCatalogo();
   inizializzaPaginaLibro();
   inizializzaListaLettura();
   inizializzaFormContatti();
+  inizializzaFormProposta();
 });

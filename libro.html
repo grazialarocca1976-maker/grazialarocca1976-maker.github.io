@@ -8,11 +8,22 @@
 </head>
 <body>
   <nav id="navbar" aria-label="Navigazione principale">
-    <a href="index.html">Home &amp; Autori</a>
-    <a href="libri.html">Catalogo Libri</a>
-    <a href="libro.html?id=0" class="attivo">Schede Libri</a>
-    <a href="lista.html">Lista di Lettura <span id="badge-lista" class="badge-contatore">0</span></a>
-    <a href="contatti.html">Club dei Lettori</a>
+    <a class="logo-sito" href="index.html" aria-label="Vai alla home">
+      <img src="logo-sette-sorelle.svg" alt="Le sette sorelle">
+    </a>
+    <button class="menu-toggle" id="menu-toggle" type="button"
+      aria-expanded="false" aria-controls="nav-links" aria-label="Apri il menu">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="nav-links" id="nav-links">
+      <a href="index.html">Home &amp; Autori</a>
+      <a href="libri.html">Catalogo Libri</a>
+      <a href="libro.html?id=0" class="attivo">Schede Libri</a>
+      <a href="lista.html">Lista di Lettura <span id="badge-lista" class="badge-contatore">0</span></a>
+      <a href="contatti.html">Club dei Lettori</a>
+      <a href="proponi.html">Proponi un libro</a>
+      <a href="regolamento.html">Regolamento</a>
+    </div>
   </nav>
 
   <div class="barra-libri" aria-label="Passa a un altro libro">
@@ -45,7 +56,7 @@
     </article>
   </main>
 
-  <footer>La saga delle Sette Sorelle</footer>
+  <footer><span>La saga delle Sette Sorelle</span> <span>Data: <time id="data-oggi"></time></span> <span>&copy; <span id="anno-copyright">2026</span> - Progetto didattico</span></footer>
   <script src="dati.js"></script>
   <script src="script.js"></script>
 </body>

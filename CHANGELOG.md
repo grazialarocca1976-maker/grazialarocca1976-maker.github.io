@@ -1,7 +1,6 @@
 # Changelog del progetto — La saga delle 7 sorelle
 
-Tutti i file del sito vero e proprio si trovano nella cartella `sito web/`.  
-Questo file (e `CODICE_COMMENTATO.md`) restano fuori da `sito web/` così non vengono caricati nel sito su GitHub Pages.
+I file del sito si trovano direttamente nella cartella principale del progetto. I file Markdown sono documentazione e non vengono caricati come pagine del sito.
 
 ---
 
@@ -14,10 +13,10 @@ Questo file (e `CODICE_COMMENTATO.md`) restano fuori da `sito web/` così non ve
 
 ## Modifiche effettuate
 
-### 1. Passaggio da 1 pagina a 5 pagine HTML collegate
+### 1. Passaggio da 1 pagina a 6 pagine HTML collegate
 - **`index.html`** *(modificato)*:
   - Aggiunto `<meta name="viewport" content="width=device-width, initial-scale=1.0">` per schermi piccoli.
-  - Sostituita la vecchia barra con `<button onclick="...">` con `<nav id="navbar">` contenente link `<a>` verso tutte e 5 le pagine e il badge contatore (`#badge-lista`).
+  - Sostituita la vecchia barra con `<button onclick="...">` con `<nav id="navbar">` contenente link `<a>` verso tutte e 6 le pagine e il badge contatore (`#badge-lista`).
   - Trasformati i 9 cammei ovali da `<button onclick="mostraLibro(...)">` a link `<a href="libro.html?id=0">` .. `<a href="libro.html?id=8">`.
   - Rimossa la sezione `#sezione-libro` e lo `<script>` inline (spostati rispettivamente in `libro.html`, `dati.js` e `script.js`).
   - Aggiunto `<footer>` con testo `La saga delle Sette Sorelle`.
@@ -59,10 +58,54 @@ Questo file (e `CODICE_COMMENTATO.md`) restano fuori da `sito web/` così non ve
   - Mantenuto l'aspetto originale dei cammei ovali (`.cornice-ovale`) e dello sprite degli autori (`.sprite-autore` con `autori-griglia.png`).
   - **Scheda libro trasparente senza riquadro**: `.scheda-libro` lasciata con `background: transparent; border: none; box-shadow: none;` per mostrare l'illustrazione direttamente dietro al testo.
   - **Leggibilità su sfondo scuro (`body.tema-scuro`)**: per *Orlando* (`orlando.png`), `body.tema-scuro::before` applica una velatura scura (`rgba(18, 12, 8, 0.38)`) e imposta testi chiari `#fffcf5` con ombra scura (`text-shadow`) per mantenere leggibile il testo sia sulle librerie scure sia sulla finestra innevata.
-- **Footer ripulito**: rimossa la dicitura `Progetto scolastico 4° ITI` da tutte le 5 pagine HTML, lasciando `La saga delle Sette Sorelle`.
+- **Footer ripulito**: rimossa la dicitura `Progetto scolastico 4° ITI` da tutte le 6 pagine HTML, lasciando `La saga delle Sette Sorelle`.
 
 ---
 
-### Note sui file nella cartella `sito web/`
+### Note sui file nella cartella principale del progetto
 - Tutti i nomi file sono interamente in minuscolo (compatibile con GitHub Pages su Linux).
 - `cammei-griglia.png` e `lucinda-harry-bassorilevo.png` erano già presenti nella cartella originale ma non sono richiamati da nessuna pagina (possono essere esclusi dal caricamento su GitHub).
+
+## Integrazione catalogo collaborativo con Google Sheets
+
+- Aggiunta la pagina `proponi.html` per permettere ai visitatori di suggerire nuovi titoli.
+- Aggiunto il file `GOOGLE_APPS_SCRIPT.gs` per ricevere le proposte e restituire al sito soltanto i libri approvati.
+- Aggiunte le istruzioni di configurazione in `ISTRUZIONI_GOOGLE_SHEETS.md`.
+- Le proposte vengono registrate con stato `IN_ATTESA`; il proprietario le approva o rifiuta direttamente nel foglio privato.
+- Aggiunto il filtro del catalogo per i titoli proposti dai lettori.
+- I nove libri originali restano separati e non modificabili dal modulo pubblico.
+- La lista personale continua a usare `localStorage`.
+- Per attivare il servizio occorre pubblicare Apps Script e inserire il relativo URL `/exec` nella costante `URL_GOOGLE_APPS_SCRIPT` di `script.js`.
+
+
+## Revisione tecnica del 19 dicembre 2026
+
+- Verificati i riferimenti locali delle sei pagine HTML: non risultano collegamenti a file mancanti.
+- Verificati gli ID HTML: non risultano ID duplicati nelle pagine.
+- Verificata la sintassi dei file JavaScript con Node.js.
+- Rafforzata la risposta JSONP di Apps Script codificando i caratteri che potrebbero interrompere il contesto JavaScript.
+- Rafforzata la ricezione del messaggio del modulo: la pagina accetta la risposta soltanto dall'iframe di invio previsto.
+- Le colonne dei testi nel foglio vengono formattate come testo semplice prima della scrittura.
+- Le proposte rifiutate non bloccano un eventuale nuovo invio corretto dello stesso titolo e autore.
+- L'anno del copyright nel footer viene aggiornato automaticamente.
+- Il modulo Club dei Lettori è dichiarato esplicitamente come simulazione: non invia email e non salva commenti online.
+
+## Limiti da ricordare
+
+- Google Sheets non è ancora collegato finché non viene pubblicato Apps Script e inserito l'URL `/exec` in `script.js`.
+- Il modulo pubblico include controlli di base e un campo anti-spam, ma non garantisce protezione completa contro invii automatizzati.
+- `localStorage` conserva la lista di lettura soltanto nel browser/dispositivo usato.
+
+## Revisione requisiti e regolamento
+- Aggiunta la pagina `regolamento.html`, raggiungibile dal menu di tutte le pagine.
+- Il modulo `proponi.html` richiede la presa visione e l'accettazione esplicita del regolamento tramite checkbox obbligatoria.
+- Anche il modulo dimostrativo del Club dei Lettori rimanda al regolamento e richiede la checkbox.
+- Verificati i riferimenti locali a pagine, immagini e fogli di stile: nessun riferimento mancante rilevato.
+- Verificata la presenza dei tag HTML richiesti nella home: paragrafi, immagini, collegamenti, tabella, elenco puntato ed elenco numerato.
+
+
+## Preparazione Google Apps Script
+- La checkbox di accettazione del Regolamento nel modulo proposte viene ora inviata con il campo `accettazioneRegolamento=si`.
+- Apps Script verifica l'accettazione anche lato server: una richiesta costruita manualmente senza accettazione viene rifiutata.
+- `setupFoglio()` prepara formato data, larghezze colonne, filtro e menu a tendina per gli stati `IN_ATTESA`, `APPROVATO` e `RIFIUTATO`.
+- Aggiornate le istruzioni con una procedura di prova completa.

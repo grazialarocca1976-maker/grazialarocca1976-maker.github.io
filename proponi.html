@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Proponi un libro da aggiungere al catalogo della comunità dei lettori.">
+  <title>Proponi un libro - Le 7 sorelle</title>
+  <link rel="stylesheet" href="stile.css">
+</head>
+<body>
+  <nav id="navbar" aria-label="Navigazione principale">
+    <a class="logo-sito" href="index.html" aria-label="Vai alla home"><img src="logo-sette-sorelle.svg" alt="Le sette sorelle"></a>
+    <button class="menu-toggle" id="menu-toggle" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Apri il menu"><span></span><span></span><span></span></button>
+    <div class="nav-links" id="nav-links">
+      <a href="index.html">Home &amp; Autori</a>
+      <a href="libri.html">Catalogo Libri</a>
+      <a href="libro.html?id=0">Schede Libri</a>
+      <a href="lista.html">Lista di Lettura <span id="badge-lista" class="badge-contatore">0</span></a>
+      <a href="contatti.html">Club dei Lettori</a>
+      <a href="proponi.html" class="attivo">Proponi un libro</a>
+      <a href="regolamento.html">Regolamento</a>
+    </div>
+  </nav>
+
+  <main>
+    <section class="contenitore-pagina contenitore-stretto">
+      <div class="intestazione-pagina">
+        <h1>Proponi un libro</h1>
+        <p>Conosci un romanzo che potrebbe interessare agli altri lettori? Suggeriscilo alla comunità.</p>
+      </div>
+
+      <div id="stato-collegamento" class="nota-collegamento" role="status"></div>
+      <div id="errore-proposta" class="messaggio-errore" role="alert"></div>
+      <div id="conferma-proposta" class="messaggio-conferma" role="status"></div>
+
+      <form id="form-proposta" class="form-club" method="post" target="risposta-google">
+        <input type="hidden" name="action" value="submit">
+        <input type="hidden" name="requestId" id="request-id" value="">
+        <div class="campo-gruppo">
+          <label for="titolo-proposta">Titolo del libro *</label>
+          <input type="text" id="titolo-proposta" name="titolo" maxlength="120" required minlength="2" placeholder="Es. Il giardino segreto">
+        </div>
+        <div class="campo-gruppo">
+          <label for="autore-proposta">Autore *</label>
+          <input type="text" id="autore-proposta" name="autore" maxlength="100" required minlength="2" placeholder="Nome e cognome dell'autore">
+        </div>
+        <div class="campo-gruppo">
+          <label for="genere-proposta">Genere</label>
+          <select id="genere-proposta" name="genere">
+            <option value="">Seleziona un genere (facoltativo)</option>
+            <option>Romanzo</option><option>Storico</option><option>Giallo / Thriller</option>
+            <option>Fantasy</option><option>Fantascienza</option><option>Rosa</option>
+            <option>Avventura</option><option>Biografia</option><option>Altro</option>
+          </select>
+        </div>
+        <div class="campo-gruppo">
+          <label for="ambientazione-proposta">Ambientazione</label>
+          <input type="text" id="ambientazione-proposta" name="ambientazione" maxlength="100" placeholder="Es. Italia, anni Cinquanta">
+        </div>
+        <div class="campo-gruppo">
+          <label for="descrizione-proposta">Breve descrizione *</label>
+          <textarea id="descrizione-proposta" name="descrizione" rows="5" minlength="10" maxlength="1000" required placeholder="Descrivi brevemente il libro, senza riportare lunghi brani... "></textarea>
+          <small>Da 10 a 1.000 caratteri. Non inserire dati personali.</small>
+        </div>
+        <!-- Campo-trappola anti-spam: deve restare vuoto e non va compilato dagli utenti. -->
+        <div class="campo-trappola" aria-hidden="true"><label for="sito-web">Lascia vuoto</label><input type="text" id="sito-web" name="website" tabindex="-1" autocomplete="off"></div>
+        <div class="campo-gruppo campo-checkbox">
+          <input type="checkbox" id="accetto-proposta" name="accettazioneRegolamento" value="si" required>
+          <label for="accetto-proposta">Dichiaro di aver letto e accetto il <a href="regolamento.html">Regolamento</a>. *</label>
+        </div>
+        <button type="submit" class="btn-primario">Invia proposta</button>
+      </form>
+      <p class="nota-piccola">La proposta non compare subito nel catalogo: viene prima controllata e approvata. Non inserire indirizzi, numeri di telefono o altre informazioni personali.</p>
+      <iframe id="risposta-google" name="risposta-google" title="Risposta del servizio di invio" class="iframe-nascosto"></iframe>
+    </section>
+  </main>
+
+  <footer><span>La saga delle Sette Sorelle</span><span>Data: <time id="data-oggi"></time></span><span>&copy; <span id="anno-copyright">2026</span> - Progetto didattico</span></footer>
+  <script src="dati.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
