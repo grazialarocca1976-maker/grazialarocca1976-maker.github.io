@@ -30,44 +30,49 @@
     <section class="contenitore-pagina contenitore-stretto">
       <div class="intestazione-pagina">
         <h1>Club dei Lettori</h1>
-        <p>Scrivi quale romanzo della saga ti è piaciuto di più e prepara un commento dimostrativo.</p>
-        <p class="nota-piccola">Questo modulo è una simulazione didattica: il commento viene mostrato sullo schermo, ma non viene inviato via email né salvato online.</p>
+        <p>Scrivi quale romanzo della saga ti è piaciuto di più e invia il tuo commento al Club dei Lettori.</p>
+        <p class="nota-piccola">Il commento e i dati inseriti saranno inviati via email a chi gestisce il sito. Non inserire informazioni personali nel commento.</p>
       </div>
 
+      <div id="stato-collegamento-club" class="nota-collegamento" role="status"></div>
       <div id="messaggio-errore" class="messaggio-errore" role="alert"></div>
 
-      <form id="form-club" class="form-club" novalidate>
+      <form id="form-club" class="form-club" method="post" target="risposta-google" novalidate>
+        <input type="hidden" name="action" value="club_comment">
+        <input type="hidden" name="requestId" id="request-id-club" value="">
         <div class="campo-gruppo">
           <label for="nome">Nome o soprannome</label>
-          <input type="text" id="nome" placeholder="Es. Marco">
+          <input type="text" id="nome" name="nome" maxlength="80" placeholder="Es. Marco">
         </div>
 
         <div class="campo-gruppo">
           <label for="email">Indirizzo email</label>
-          <input type="email" id="email" placeholder="Es. marco@esempio.it">
+          <input type="email" id="email" name="email" maxlength="254" placeholder="Es. marco@esempio.it">
         </div>
 
         <div class="campo-gruppo">
           <label for="libro-preferito">Libro preferito</label>
-          <select id="libro-preferito">
+          <select id="libro-preferito" name="libroPreferito">
             <option value="">-- Seleziona un libro --</option>
           </select>
         </div>
 
         <div class="campo-gruppo">
           <label for="commento">Il tuo commento (minimo 10 caratteri)</label>
-          <textarea id="commento" rows="4" placeholder="Racconta cosa ti ha colpito di più della storia..."></textarea>
+          <textarea id="commento" name="commento" rows="4" maxlength="2000" placeholder="Racconta cosa ti ha colpito di più della storia..."></textarea>
         </div>
 
+        <div class="campo-trappola" aria-hidden="true"><label for="sito-web-club">Lascia vuoto</label><input type="text" id="sito-web-club" name="website" tabindex="-1" autocomplete="off"></div>
         <div class="campo-gruppo campo-checkbox">
-          <input type="checkbox" id="consenso" required>
-          <label for="consenso">Dichiaro di aver letto e accetto il <a href="regolamento.html">Regolamento</a> (modulo dimostrativo).</label>
+          <input type="checkbox" id="consenso" name="accettazioneRegolamento" value="si" required>
+          <label for="consenso">Dichiaro di aver letto e accetto il <a href="regolamento.html">Regolamento</a>.</label>
         </div>
 
-        <button type="submit" class="btn-primario">Mostra riepilogo</button>
+        <button type="submit" class="btn-primario">Invia commento</button>
       </form>
 
       <div id="messaggio-conferma" class="messaggio-conferma" role="status"></div>
+      <iframe id="risposta-google" name="risposta-google" title="Risposta del servizio di invio" class="iframe-nascosto"></iframe>
     </section>
   </main>
 

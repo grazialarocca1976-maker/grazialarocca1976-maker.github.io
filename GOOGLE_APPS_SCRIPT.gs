@@ -8,7 +8,16 @@
  */
 
 const NOME_FOGLIO = "Proposte";
+const CHIAVE_EMAIL_DESTINATARIO = "EMAIL_DESTINATARIO";
 const INTESTAZIONI = ["ID", "Data inserimento", "Titolo", "Autore", "Genere", "Ambientazione", "Descrizione", "Stato"];
+
+function ottieniEmailDestinatario_() {
+  const email = PropertiesService.getScriptProperties().getProperty(CHIAVE_EMAIL_DESTINATARIO);
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+    throw new Error("Configura la proprietà script EMAIL_DESTINATARIO prima di attivare l'invio email.");
+  }
+  return email.trim();
+}
 
 function ottieniFoglio_() {
   const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
@@ -43,6 +52,12 @@ function setupFoglio() {
   }
   if (!foglio.getFilter()) foglio.getRange(1, 1, Math.max(foglio.getMaxRows(), 2), INTESTAZIONI.length).createFilter();
   return "Foglio pronto. Le nuove proposte saranno inserite con stato IN_ATTESA.";
+}
+
+function autorizzaInvioEmail() {
+  ottieniEmailDestinatario_();
+  const quota = MailApp.getRemainingDailyQuota();
+  return "Invio email autorizzato. Invii disponibili oggi: " + quota;
 }
 
 function doGet(e) {
@@ -89,6 +104,9 @@ function doGet(e) {
 function doPost(e) {
   const parametri = (e && e.parameter) ? e.parameter : {};
   const requestId = String(parametri.requestId || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 100);
+  if (String(parametri.action || "") === "club_comment") {
+    return gestisciCommentoClub_(parametri, requestId);
+  }
   let ok = false;
   let messaggio = "";
 
@@ -140,12 +158,74 @@ function doPost(e) {
     } finally {
       blocco.releaseLock();
     }
+
+    // La proposta resta salvata anche se il servizio email non è disponibile.
+    try {
+      MailApp.sendEmail({
+        to: ottieniEmailDestinatario_(),
+        subject: "Nuova proposta per il catalogo",
+        body: [
+          "È arrivata una nuova proposta, salvata nel foglio con stato IN_ATTESA.",
+          "",
+          "Titolo: " + titolo,
+          "Autore: " + autore,
+          "Genere: " + (genere || "non specificato"),
+          "Ambientazione: " + (ambientazione || "non specificata"),
+          "Descrizione: " + descrizione
+        ].join("\n")
+      });
+    } catch (erroreEmail) {
+      Logger.log("La proposta è stata salvata, ma l'email di notifica non è stata inviata.");
+    }
   } catch (errore) {
     ok = false;
     messaggio = errore && errore.message ? errore.message : "Errore durante il salvataggio.";
   }
 
-  const risposta = { tipo: "risposta-proposta-sette-sorelle", requestId: requestId, ok: ok, messaggio: messaggio };
+  return rispostaPost_("risposta-proposta-sette-sorelle", requestId, ok, messaggio);
+}
+
+function gestisciCommentoClub_(parametri, requestId) {
+  let ok = false;
+  let messaggio = "";
+  try {
+    if (String(parametri.website || "").trim() !== "") throw new Error("Commento non valido.");
+    if (String(parametri.accettazioneRegolamento || "") !== "si") throw new Error("Per inviare il commento devi accettare il Regolamento.");
+
+    const nome = pulisciTesto_(parametri.nome, 80);
+    const email = String(parametri.email || "").replace(/[\u0000-\u001F\u007F]/g, "").trim().slice(0, 254);
+    const libro = pulisciTesto_(parametri.libroPreferito, 120);
+    const commento = pulisciTesto_(parametri.commento, 2000);
+    if (nome.length < 2) throw new Error("Inserisci un nome valido (almeno 2 caratteri).");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error("Inserisci un indirizzo email valido.");
+    if (!libro) throw new Error("Seleziona il tuo libro preferito della saga.");
+    if (commento.length < 10) throw new Error("Scrivi un commento di almeno 10 caratteri.");
+
+    MailApp.sendEmail({
+      to: ottieniEmailDestinatario_(),
+      replyTo: email,
+      subject: "Nuovo commento - Club dei Lettori",
+      body: [
+        "È arrivato un nuovo commento dal Club dei Lettori.",
+        "",
+        "Nome: " + nome,
+        "Email del lettore: " + email,
+        "Libro preferito: " + libro,
+        "",
+        "Commento:",
+        commento
+      ].join("\n")
+    });
+    ok = true;
+    messaggio = "Commento inviato correttamente. Grazie per aver partecipato al Club dei Lettori.";
+  } catch (errore) {
+    messaggio = errore && errore.message ? errore.message : "Errore durante l'invio del commento.";
+  }
+  return rispostaPost_("risposta-club-sette-sorelle", requestId, ok, messaggio);
+}
+
+function rispostaPost_(tipo, requestId, ok, messaggio) {
+  const risposta = { tipo: tipo, requestId: requestId, ok: ok, messaggio: messaggio };
   const json = JSON.stringify(risposta).replace(/</g, "\\u003c");
   return HtmlService.createHtmlOutput(
     "<!doctype html><html><head><meta charset='utf-8'></head><body><script>window.top.postMessage(" + json + ", '*');</script></body></html>"

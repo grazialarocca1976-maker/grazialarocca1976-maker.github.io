@@ -359,6 +359,10 @@ function inizializzaFormContatti() {
   const selectLibro = document.getElementById("libro-preferito");
   const areaErrore = document.getElementById("messaggio-errore");
   const areaConferma = document.getElementById("messaggio-conferma");
+  const stato = document.getElementById("stato-collegamento-club");
+  const richiesta = document.getElementById("request-id-club");
+  let invioInCorso = false;
+
   catalogoCompleto.forEach(libro => {
     const opzione = document.createElement("option");
     opzione.value = libro.titolo;
@@ -366,7 +370,52 @@ function inizializzaFormContatti() {
     selectLibro.appendChild(opzione);
   });
 
+  if (URL_GOOGLE_APPS_SCRIPT) {
+    form.action = URL_GOOGLE_APPS_SCRIPT;
+    stato.textContent = "Invio email configurato.";
+    stato.classList.add("stato-online");
+  } else {
+    stato.textContent = "Il servizio di invio email non è ancora configurato.";
+  }
+
+  let timerInvio = null;
+  window.addEventListener("message", evento => {
+    if (
+      evento.origin !== "https://script.google.com" &&
+      !evento.origin.endsWith(".googleusercontent.com")
+    ) return;
+    const dati = evento.data;
+    if (!dati || dati.tipo !== "risposta-club-sette-sorelle" || dati.requestId !== richiesta.value) return;
+
+    invioInCorso = false;
+    if (timerInvio) window.clearTimeout(timerInvio);
+    const pulsante = form.querySelector('button[type="submit"]');
+    pulsante.disabled = false;
+    pulsante.textContent = "Invia commento";
+    if (dati.ok) {
+      areaConferma.textContent = "Commento inviato correttamente. Grazie per aver partecipato al Club dei Lettori.";
+      areaConferma.style.display = "block";
+      areaErrore.style.display = "none";
+      form.reset();
+    } else {
+      areaErrore.textContent = dati.messaggio || "Non è stato possibile inviare il commento. Riprova più tardi.";
+      areaErrore.style.display = "block";
+    }
+  });
+
   form.addEventListener("submit", evento => {
+    areaConferma.style.display = "none";
+    if (!URL_GOOGLE_APPS_SCRIPT) {
+      evento.preventDefault();
+      areaErrore.textContent = "Il servizio di invio email non è ancora configurato.";
+      areaErrore.style.display = "block";
+      return;
+    }
+    if (invioInCorso) {
+      evento.preventDefault();
+      return;
+    }
+
     evento.preventDefault();
     const nome = document.getElementById("nome").value.trim();
     const email = document.getElementById("email").value.trim();
@@ -381,16 +430,24 @@ function inizializzaFormContatti() {
     if (!consenso) errori.push("Devi accettare il regolamento del club dei lettori.");
     areaErrore.textContent = errori.join(" ");
     areaErrore.style.display = errori.length ? "block" : "none";
-    areaConferma.style.display = "none";
     if (errori.length) return;
 
-    const titolo = creaElemento("h3", "", "Riepilogo del commento (simulazione)");
-    const utente = creaElemento("p", "", `Dati inseriti: ${nome} (${email}).`);
-    const libro = creaElemento("p", "", `Libro preferito selezionato: ${libroScelto}.`);
-    const testoCommento = creaElemento("p", "", `Il tuo commento: “${commento}”`);
-    areaConferma.replaceChildren(titolo, utente, libro, testoCommento);
-    areaConferma.style.display = "block";
-    form.reset();
+    richiesta.value = (window.crypto && crypto.randomUUID)
+      ? crypto.randomUUID()
+      : `richiesta-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    invioInCorso = true;
+    const pulsante = form.querySelector('button[type="submit"]');
+    pulsante.disabled = true;
+    pulsante.textContent = "Invio in corso…";
+    form.submit();
+    timerInvio = window.setTimeout(() => {
+      if (!invioInCorso) return;
+      invioInCorso = false;
+      pulsante.disabled = false;
+      pulsante.textContent = "Invia commento";
+      areaErrore.textContent = "Non abbiamo ricevuto conferma dal servizio. Controlla la connessione e riprova.";
+      areaErrore.style.display = "block";
+    }, 20000);
   });
 }
 
