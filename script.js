@@ -10,7 +10,7 @@ const CHIAVE_CACHE_COMMUNITY = "sette_sorelle_libri_community_cache";
 
 // Dopo aver pubblicato Google Apps Script, incolla qui l'URL che termina con /exec.
 // Lasciare la stringa vuota permette comunque di provare il sito con i 9 libri originali.
-const URL_GOOGLE_APPS_SCRIPT = "https://script.google.com/macros/s/AKfycbxjBMkW65M_9DgHHMXUMk1XBUoIIyA5xRjf6SlXsQnl77AJVbsSZ4WiVMnHAEEwWkcj/exec";
+const URL_GOOGLE_APPS_SCRIPT = "https://script.google.com/macros/s/AKfycbxd31KM1k1IgSTa9l-2mYNmen2t28-FFif5m5ysUGdRG4IBP8U2t1jbqFPIJNV22C0/exec";
 
 
 let catalogoCompleto = libri.slice();
